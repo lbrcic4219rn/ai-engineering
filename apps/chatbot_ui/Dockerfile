@@ -2,17 +2,17 @@ FROM ghcr.io/astral-sh/uv:python3.14-bookworm-slim
 
 WORKDIR /app
 
-# Copy dependency files first so the install layer is cached
+# Copy workspace root files for dependency resolution
 COPY pyproject.toml uv.lock ./
+
+# Copy package files and source
+COPY apps/chatbot_ui ./apps/chatbot_ui
 
 ENV UV_COMPILE_BYTECODE=1
 
-# Install dependencies (the project itself is not a package)
+# Install dependencies including workspace packages
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --frozen --no-dev --no-install-project
-
-# Copy application source
-COPY src ./src
+    uv sync --frozen --no-dev --package chatbot_ui
 
 # Enable bytecode compilation and Python optimization
 ENV PYTHONOPTIMIZE=1
@@ -21,7 +21,7 @@ ENV PYTHONDONTWRITEBYTECODE=1
 
 # Set PATH to use the virtual environment
 ENV PATH="/app/.venv/bin:$PATH"
-ENV PYTHONPATH="/app/src"
+ENV PYTHONPATH="/app/apps/chatbot_ui/src:$PYTHONPATH"
 
 # Create non-root user and set permissions
 RUN addgroup --system app && \
@@ -43,7 +43,7 @@ USER app
 # Expose the Streamlit port
 EXPOSE 8501
 
-WORKDIR /app/src
+WORKDIR /app/apps/chatbot_ui/src
 
 # Command to run the application
-CMD ["streamlit", "run", "app.py", "--server.address=0.0.0.0"]
+CMD ["streamlit", "run", "chatbot_ui/app.py", "--server.address=0.0.0.0"]
