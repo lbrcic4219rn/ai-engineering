@@ -20,6 +20,11 @@ dependencies = [
 [tool.uv]
 package = false
 
+[tool.uv.workspace]
+members = [
+    "apps/api",
+]
+
 [dependency-groups]
 dev = [
     "ipykernel>=7.4.0",
